@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GOAT · Avaliador de Potencial</title>
+  <meta name="description" content="Escaneie seu rosto e descubra sua atratividade, seu potencial e um plano para chegar lá. A análise roda no seu aparelho.">
+  <meta name="theme-color" content="#0A0B0C">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GOAT">
+  <meta property="og:title" content="GOAT · Avaliador de Potencial">
+  <meta property="og:description" content="Descubra seu potencial: análise facial com 478 pontos.">
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ============ INÍCIO ============ -->
+    <section class="screen is-active" id="home" aria-label="Início">
+      <header class="topbar">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-goat"/></svg>
+          <span>GOAT</span>
+        </div>
+        <button class="chip-btn" id="btn-history-top" hidden>
+          <svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg>Evolução
+        </button>
+      </header>
+
+      <div class="hero">
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-ring">
+            <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="ring-bg"/><circle cx="60" cy="60" r="52" class="ring-fg"/></svg>
+            <div class="hero-ring-text"><small>POTENCIAL</small><strong>??</strong></div>
+          </div>
+          <div class="hero-pills">
+            <span>Maxilar</span><span>Olhos</span><span>Pele</span><span>Cabelo</span><span>Maçãs do rosto</span><span>Simetria</span>
+          </div>
+        </div>
+        <h1>Descubra seu <em>potencial</em>.</h1>
+        <p class="lead">Escaneamos 478 pontos do seu rosto para medir maxilar, olhos, pele, cabelo e proporções — e montamos um plano para você chegar na sua melhor versão.</p>
+      </div>
+
+      <div class="seg" role="radiogroup" aria-label="Perfil">
+        <button role="radio" aria-checked="true" data-sex="m">Homem</button>
+        <button role="radio" aria-checked="false" data-sex="f">Mulher</button>
+      </div>
+
+      <div class="cta">
+        <button class="btn btn-primary" id="btn-scan">
+          <svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg>Escanear meu rosto
+        </button>
+        <button class="btn btn-ghost" id="btn-upload">
+          <svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>Enviar uma foto
+        </button>
+      </div>
+
+      <ul class="tips">
+        <li><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg>Luz de frente, sem contraluz</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-face"/></svg>Rosto reto e expressão neutra</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-glasses"/></svg>Sem óculos, testa à mostra</li>
+      </ul>
+
+      <p class="privacy"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Sua foto é analisada no seu aparelho e não é enviada para nenhum servidor.</p>
+
+      <section class="history" id="history" hidden>
+        <div class="section-title">
+          <h2>Suas análises</h2>
+          <button class="link-btn" id="btn-clear-history">Limpar</button>
+        </div>
+        <div class="spark-card" id="spark" hidden></div>
+        <ul class="history-list" id="history-list"></ul>
+      </section>
+
+      <p class="fine">Resultado estimado a partir de proporções faciais e análise de imagem. É um guia de autocuidado e entretenimento — beleza não cabe num número.</p>
+    </section>
+
+    <!-- ============ CÂMERA ============ -->
+    <section class="screen screen-dark" id="camera" aria-label="Câmera">
+      <video id="video" playsinline muted autoplay></video>
+      <div class="cam-oval" aria-hidden="true"></div>
+      <header class="cam-top">
+        <button class="icon-btn" id="btn-cam-close" aria-label="Fechar câmera"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <p class="cam-hint" id="cam-hint">Encaixe o rosto no oval</p>
+        <span class="icon-btn-spacer"></span>
+      </header>
+      <footer class="cam-bottom">
+        <button class="icon-btn" id="btn-cam-gallery" aria-label="Escolher da galeria"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg></button>
+        <button class="shutter" id="btn-shutter" aria-label="Tirar foto"><span></span></button>
+        <button class="icon-btn" id="btn-cam-timer" aria-label="Temporizador de 3 segundos"><svg class="ic" aria-hidden="true"><use href="#i-timer"/></svg></button>
+      </footer>
+      <div class="countdown" id="countdown" hidden></div>
+    </section>
+
+    <!-- ============ ESCANEANDO ============ -->
+    <section class="screen screen-dark" id="scan" aria-label="Analisando">
+      <div class="scan-stage">
+        <canvas id="scan-canvas"></canvas>
+        <div class="scan-line" id="scan-line"></div>
+      </div>
+      <div class="scan-panel">
+        <div class="scan-progress"><div id="scan-bar"></div></div>
+        <p class="scan-pct"><span id="scan-pct">0</span>%</p>
+        <ol class="scan-steps" id="scan-steps"></ol>
+        <div class="scan-error" id="scan-error" hidden>
+          <h2 id="scan-error-title">Não encontramos um rosto</h2>
+          <p id="scan-error-text">Tente outra foto com o rosto de frente e bem iluminado.</p>
+          <div class="cta">
+            <button class="btn btn-primary" id="btn-retry">Tentar de novo</button>
+            <button class="btn btn-ghost" id="btn-force" hidden>Analisar mesmo assim</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RELATÓRIO ============ -->
+    <section class="screen" id="report" aria-label="Relatório facial">
+      <header class="topbar">
+        <button class="icon-btn" id="btn-back" aria-label="Voltar"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <div class="brand brand-sm">
+          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-goat"/></svg>
+          <span>GOAT</span>
+        </div>
+        <span class="icon-btn-spacer"></span>
+      </header>
+
+      <div class="report-head">
+        <div class="avatar"><img id="r-avatar" alt="Seu rosto"></div>
+        <div class="report-title">
+          <div>
+            <svg class="brand-mark mini" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-goat"/></svg>
+            <h1>Relatório Facial</h1>
+            <p id="r-shape">Formato oval</p>
+          </div>
+          <button class="chip-btn" id="btn-share"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Compartilhar</button>
+        </div>
+      </div>
+
+      <div class="warn" id="r-warn" hidden></div>
+
+      <div class="big-cards">
+        <div class="card big">
+          <span class="label">Atratividade</span>
+          <strong class="num" id="r-attr">0</strong>
+          <span class="tier" id="r-tier"></span>
+          <span class="sub" id="r-top"></span>
+        </div>
+        <div class="card big potential">
+          <span class="label">Potencial</span>
+          <strong class="num" id="r-pot">0</strong>
+          <span class="sub" id="r-gain"></span>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg>Análise Técnica</h2>
+        <span class="hint">toque para detalhes</span>
+      </div>
+      <div class="grid" id="r-grid"></div>
+
+      <div class="section-title">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-ruler"/></svg>Proporções</h2>
+      </div>
+      <div class="grid" id="r-grid2"></div>
+
+      <div class="section-title">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg>Plano para chegar no <span id="r-plan-target">—</span></h2>
+      </div>
+      <ol class="plan" id="r-plan"></ol>
+
+      <div class="cta report-cta">
+        <button class="btn btn-primary" id="btn-share-2"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Compartilhar resultado</button>
+        <button class="btn btn-ghost" id="btn-new"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg>Nova análise</button>
+      </div>
+      <p class="fine">Estimativa baseada em proporções faciais e análise de imagem; iluminação, ângulo e câmera influenciam. Use como guia de autocuidado — não como verdade absoluta.</p>
+    </section>
+  </div>
+
+  <!-- Detalhes de uma métrica -->
+  <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+    <div class="sheet-grip"></div>
+    <div class="sheet-head">
+      <h2 id="sheet-title">Maxilar</h2>
+      <strong id="sheet-score">72</strong>
+    </div>
+    <div class="bar"><i id="sheet-bar"></i></div>
+    <dl class="sheet-rows" id="sheet-rows"></dl>
+    <h3 id="sheet-tips-title">Como melhorar</h3>
+    <ul class="sheet-tips" id="sheet-tips"></ul>
+    <button class="btn btn-ghost" id="btn-sheet-close">Fechar</button>
+  </div>
+
+  <!-- Compartilhar -->
+  <div class="sheet-backdrop" id="share-backdrop" hidden></div>
+  <div class="sheet share-sheet" id="share-sheet" role="dialog" aria-modal="true" aria-label="Compartilhar" hidden>
+    <div class="sheet-grip"></div>
+    <img id="share-preview" alt="Prévia da imagem para compartilhar">
+    <div class="cta">
+      <button class="btn btn-primary" id="btn-share-native"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Compartilhar</button>
+      <a class="btn btn-ghost" id="btn-share-download" download="goat-relatorio.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Baixar imagem</a>
+    </div>
+  </div>
+
+  <input type="file" id="file" accept="image/*" hidden>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Ícones -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-goat" viewBox="0 0 64 64">
+        <path d="M32 54c-4.6-3.7-7.6-8.6-8.6-14.4C18.5 38 14 33.3 12 26.6c-1.4-4.8-1-10.1 1.3-15.6 1.1 5.6 3.6 9.9 7.5 12.8 2.7 2 6 3.4 9.7 4l1.5.2 1.5-.2c3.7-.6 7-2 9.7-4 3.9-2.9 6.4-7.2 7.5-12.8 2.3 5.5 2.7 10.8 1.3 15.6-2 6.7-6.5 11.4-11.4 13-1 5.8-4 10.7-8.6 14.4Z" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="11" r="3.2"/><path d="M7.5 18c.9-2 2.5-3 4.5-3s3.6 1 4.5 3"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="i-face" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 15h6"/></symbol>
+      <symbol id="i-glasses" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M10 15a2 2 0 0 1 4 0M2.5 13 5 7M21.5 13 19 7M3 3l18 18"/></symbol>
+      <symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol>
+      <symbol id="i-ruler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/></symbol>
+      <symbol id="i-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+    </defs>
+  </svg>
+
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
