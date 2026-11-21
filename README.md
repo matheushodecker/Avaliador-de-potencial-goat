@@ -13,13 +13,36 @@ Pele, Maçãs do rosto, Olhos e Cabelo — além de Simetria, Harmonia, formato 
 - **Evolução**: as análises ficam salvas no aparelho, com gráfico de progresso.
 - Funciona como **PWA** (dá para "Adicionar à tela inicial") e abre offline depois do primeiro uso.
 
-## Como publicar (GitHub Pages, grátis)
+## Como publicar
+
+### Vercel (recomendado)
+
+O app é estático (HTML/CSS/JS puro): não tem build nem dependências. O `vercel.json` já define
+tudo (sem build, saída na raiz, cabeçalhos de câmera/segurança e cache do service worker).
+
+**Pelo site (mais fácil):**
+1. Entre em [vercel.com/new](https://vercel.com/new) com sua conta do GitHub.
+2. Importe o repositório `Avaliador-de-potencial-goat`.
+3. *Framework Preset*: **Other**. Não mexa em Build/Output (o `vercel.json` cuida disso).
+4. Clique em **Deploy**. Em ~30 s o app fica em `https://<projeto>.vercel.app`.
+
+Cada `git push` na `main` publica automaticamente em produção; outras branches geram
+links de prévia.
+
+**Pela linha de comando:**
+```bash
+npm i -g vercel
+vercel          # primeira vez: faz login e cria o projeto (prévia)
+vercel --prod   # publica em produção
+```
+
+### GitHub Pages (alternativa)
 
 1. No GitHub: **Settings → Pages**.
-2. Em *Build and deployment*, escolha **Deploy from a branch**, selecione a branch e a pasta **/ (root)** e salve.
+2. Em *Build and deployment*, escolha **Deploy from a branch**, selecione `main` e a pasta **/ (root)** e salve.
 3. Em ~1 minuto o app fica em `https://<seu-usuario>.github.io/<nome-do-repo>/`.
 
-A câmera só funciona em **HTTPS** (o GitHub Pages já é HTTPS).
+A câmera só funciona em **HTTPS** (Vercel e GitHub Pages já são HTTPS).
 
 ## Rodar localmente
 
@@ -67,6 +90,7 @@ assets/js/landmarks.js     índices da malha facial
 assets/js/share.js         imagem para stories
 assets/js/history.js       histórico no aparelho
 sw.js / manifest.webmanifest   PWA
+vercel.json                configuração de deploy na Vercel
 ```
 
 > Aviso exibido no app: o resultado é uma estimativa baseada em proporções e análise de imagem;
